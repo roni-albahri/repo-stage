@@ -150,10 +150,15 @@ function parseSteps(value: unknown, configDirectory: string): Step[] {
       if (step.reveal !== undefined && (typeof step.reveal !== "string" || !reveals.has(step.reveal))) {
         throw new Error(`steps[${index}].reveal must be all or line-by-line`);
       }
+      const layouts = new Set(["document", "hero"]);
+      if (step.layout !== undefined && (typeof step.layout !== "string" || !layouts.has(step.layout))) {
+        throw new Error(`steps[${index}].layout must be document or hero`);
+      }
       return {
         markdown: step.markdown,
         duration: numberBetween(step.duration, 1600, 100, 60_000, `steps[${index}].duration`),
         reveal: (step.reveal as "all" | "line-by-line" | undefined) ?? "all",
+        layout: (step.layout as "document" | "hero" | undefined) ?? "document",
       };
     }
     throw new Error(`steps[${index}] is not supported`);

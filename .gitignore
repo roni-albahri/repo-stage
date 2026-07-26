@@ -7,6 +7,6 @@ examples/**/generated/
 *.mp4
 *.webm
 *.png
-!docs/*.gif
-!docs/*.png
+!docs/repo-stage.gif
+!docs/repo-stage.mp4
 docs/*-README.md

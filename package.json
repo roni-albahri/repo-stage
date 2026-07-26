@@ -1,7 +1,8 @@
 {
   "name": "repo-stage",
-  "version": "0.3.0",
-  "description": "Build polished terminal, image, and Markdown demos for READMEs from reproducible YAML.",
+  "version": "0.4.0",
+  "displayName": "RepoStage",
+  "description": "Turn an existing README into a polished GIF and video with one offline command.",
   "type": "module",
   "bin": {
     "repo-stage": "dist/cli.js"

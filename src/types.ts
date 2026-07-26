@@ -79,6 +79,7 @@ export interface MarkdownStep {
   markdown: string;
   duration?: number;
   reveal?: "all" | "line-by-line";
+  layout?: "document" | "hero";
 }
 
 export type Step = TypeStep | OutputStep | WaitStep | ClearStep | HighlightStep | CalloutStep | ImageStep | MarkdownStep;
@@ -118,6 +119,7 @@ export interface ImageScene {
 export interface MarkdownScene {
   source: string;
   visibleLines: number;
+  layout: NonNullable<MarkdownStep["layout"]>;
 }
 
 export interface TerminalFrame {
@@ -134,4 +136,5 @@ export interface RenderOptions {
   formats: OutputFormat[];
   poster: boolean;
   keepFrames: boolean;
+  snippet?: boolean;
 }

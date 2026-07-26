@@ -172,7 +172,7 @@ export async function createTimeline(config: MovieConfig): Promise<TerminalFrame
       image = undefined;
       highlight = undefined;
       const sourceLines = step.markdown.split("\n");
-      markdown = { source: step.markdown, visibleLines: step.reveal === "line-by-line" ? 0 : sourceLines.length };
+      markdown = { source: step.markdown, visibleLines: step.reveal === "line-by-line" ? 0 : sourceLines.length, layout: step.layout ?? "document" };
       if (step.reveal === "line-by-line") {
         const perLine = (step.duration ?? 1600) / Math.max(1, sourceLines.length);
         for (let index = 1; index <= sourceLines.length; index += 1) {

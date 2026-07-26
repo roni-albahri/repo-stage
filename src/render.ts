@@ -70,11 +70,13 @@ export async function renderMovie(
       outputs.push(poster);
     }
 
-    const preferred = options.formats.includes("gif") ? `${path.basename(outputBase)}.gif` : `${path.basename(outputBase)}.${options.formats[0]}`;
-    const snippet = `![${config.title}](${preferred})\n`;
-    const snippetPath = `${outputBase}-README.md`;
-    await writeFile(snippetPath, snippet, "utf8");
-    outputs.push(snippetPath);
+    if (options.snippet !== false) {
+      const preferred = options.formats.includes("gif") ? `${path.basename(outputBase)}.gif` : `${path.basename(outputBase)}.${options.formats[0]}`;
+      const snippet = `![${config.title}](${preferred})\n`;
+      const snippetPath = `${outputBase}-README.md`;
+      await writeFile(snippetPath, snippet, "utf8");
+      outputs.push(snippetPath);
+    }
     return outputs;
   } finally {
     if (!options.keepFrames) await rm(frameDirectory, { recursive: true, force: true });

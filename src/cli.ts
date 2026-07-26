@@ -3,6 +3,7 @@ import { realpathSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { buildFromReadme } from "./auto.js";
 import { loadConfig } from "./config.js";
 import { doctorReadme } from "./doctor.js";
 import { createProjectStarter, createStarter } from "./init.js";
@@ -13,15 +14,25 @@ import { renderMovie } from "./render.js";
 import { themes } from "./themes.js";
 import type { OutputFormat } from "./types.js";
 
-const VERSION = "0.3.0";
+const VERSION = "0.4.0";
 type Logger = (message?: unknown, ...optional: unknown[]) => void;
 
 function help(log: Logger): void {
   log(`repo-stage ${VERSION}
 
-Build polished README demos from reproducible YAML.
+Turn an existing README into a polished demo with one command.
 
 Usage:
+  repo-stage                         Read README.md, render, and insert
+  repo-stage [README.md]             Use a specific README
+  repo-stage auto [README.md]        Explicit zero-config mode
+
+Zero-config options:
+  -o, --output <path>      Media path without extension (default: docs/repo-stage)
+  -f, --format <formats>   Comma-separated: gif,mp4,webm (default: gif,mp4)
+      --no-write           Render media without changing the README
+
+Advanced:
   repo-stage render <demo.yml> [options]
   repo-stage preview <demo.yml> [options]
   repo-stage init [demo.yml]
@@ -41,6 +52,9 @@ Options:
   -v, --version            Show version
 
 Examples:
+  repo-stage
+  repo-stage README.md
+  repo-stage auto docs/README.md -o docs/demo
   repo-stage render demo.yml
   repo-stage render demo.yml -o docs/demo -f gif,webm
   repo-stage preview demo.yml -o demo-preview.html
@@ -72,6 +86,20 @@ function assertKnownOptions(args: string[], command: "render" | "preview"): void
   }
 }
 
+function assertAutoOptions(args: string[], start: number): void {
+  const values = new Set(["-o", "--output", "-f", "--format"]);
+  const flags = new Set(["--no-write"]);
+  for (let index = start; index < args.length; index += 1) {
+    const argument = args[index];
+    if (values.has(argument)) {
+      if (!args[index + 1] || args[index + 1].startsWith("-")) throw new Error(`${argument} requires a value`);
+      index += 1;
+    } else if (!flags.has(argument)) {
+      throw new Error(argument.startsWith("-") ? `Unknown option: ${argument}` : `Unexpected argument: ${argument}`);
+    }
+  }
+}
+
 function parseFormats(value: string): OutputFormat[] {
   const formats = value.split(",").map((part) => part.trim()).filter(Boolean);
   const valid = new Set(["gif", "mp4", "webm"]);
@@ -86,8 +114,32 @@ export async function runCli(args: string[], log: Logger = console.log): Promise
     log(VERSION);
     return;
   }
-  if (args.length === 0 || args.includes("--help") || args.includes("-h")) {
+  if (args.includes("--help") || args.includes("-h")) {
     help(log);
+    return;
+  }
+  const explicitAuto = args[0] === "auto";
+  const readmeShorthand = typeof args[0] === "string" && /(?:^|\/)readme(?:\.[^/]*)?$/i.test(args[0]);
+  const autoOptionsOnly = typeof args[0] === "string" && args[0].startsWith("-");
+  if (args.length === 0 || explicitAuto || readmeShorthand || autoOptionsOnly) {
+    const readme = explicitAuto && args[1] && !args[1].startsWith("-") ? args[1]
+      : readmeShorthand ? args[0]
+      : "README.md";
+    const optionsStart = explicitAuto ? (readme === "README.md" ? 1 : 2) : readmeShorthand ? 1 : 0;
+    assertAutoOptions(args, optionsStart);
+    const output = valueAfter(args, "-o", "--output");
+    const formats = parseFormats(valueAfter(args, "-f", "--format") ?? "gif,mp4");
+    log(`Reading ${path.resolve(readme)}`);
+    const result = await buildFromReadme({
+      readmePath: readme,
+      ...(output ? { outputBase: output } : {}),
+      formats,
+      writeReadme: !args.includes("--no-write"),
+    });
+    log(`Found ${result.title}: ${result.features.length} feature${result.features.length === 1 ? "" : "s"}, ${result.commands} command${result.commands === 1 ? "" : "s"}${result.image ? ", 1 image" : ""}`);
+    log("\nCreated:");
+    for (const file of result.outputs) log(`  ${file}`);
+    if (!args.includes("--no-write")) log(`Inserted the demo into ${result.readmePath}`);
     return;
   }
   if (args[0] === "themes") {
