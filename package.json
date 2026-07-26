@@ -1,0 +1,42 @@
+{
+  "name": "repo-stage",
+  "version": "0.3.0",
+  "description": "Build polished terminal, image, and Markdown demos for READMEs from reproducible YAML.",
+  "type": "module",
+  "bin": {
+    "repo-stage": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm run build && npm test"
+  },
+  "keywords": [
+    "readme",
+    "terminal",
+    "gif",
+    "demo",
+    "cli",
+    "documentation",
+    "offline",
+    "markdown",
+    "screencast"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.1.0",
+    "typescript": "^5.8.3"
+  }
+}

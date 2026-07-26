@@ -1,0 +1,62 @@
+project: RepoStage showcase
+readme: README.md
+
+components:
+  compact:
+    width: 800
+    height: 450
+    fps: 12
+    typing_speed: 30
+  screenshot:
+    fit: cover
+    background: "#0f172a"
+    duration: 1300
+
+defaults:
+  use: compact
+
+demos:
+  - id: overview
+    title: Visual overview
+    alt: RepoStage image and Markdown scenes
+    output:
+      path: generated/overview
+      formats: [gif]
+      poster: false
+    variants:
+      light: github
+      dark: night
+    steps:
+      - markdown: |
+          # Documentation that moves
+
+          - Local images and SVGs
+          - Reusable visual components
+          - Responsive light and dark output
+        reveal: line-by-line
+        duration: 1000
+      - use: screenshot
+        image: assets/dashboard.svg
+        zoom:
+          scale: 1.12
+          x: 760
+          y: 330
+      - callout: "Every asset stays local"
+        position: bottom-right
+        duration: 700
+
+  - id: installation
+    title: Installation
+    output:
+      path: generated/install
+      formats: [gif, mp4]
+      preview: true
+      poster: false
+      link: ./guide.md
+      alt: Install RepoStage locally
+    steps:
+      - type: "npm install"
+      - output: "✓ Ready to render"
+        color: accent
+      - highlight: "Ready to render"
+        duration: 500

@@ -1,0 +1,22 @@
+title: RepoStage
+theme: night
+width: 800
+height: 450
+fps: 15
+font_size: 18
+typing_speed: 38
+
+steps:
+  - output: "\u001b[1;32mTurn scripts into beautiful README demos.\u001b[0m"
+  - wait: 500
+  - type: "echo 'Hello from a real command!'"
+    run: true
+  - highlight: "Hello from a real command!"
+    duration: 700
+  - wait: 650
+  - type: "printf '✓ Local  ✓ Private  ✓ Reproducible'"
+    run: true
+  - callout: "No cloud required"
+    position: bottom-right
+    duration: 1000
+  - wait: 900

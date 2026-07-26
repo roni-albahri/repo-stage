@@ -1,0 +1,35 @@
+title: RepoStage
+theme: night
+width: 800
+height: 450
+fps: 12
+font_size: 18
+typing_speed: 28
+
+steps:
+  - markdown: |
+      # Put your repo on stage
+
+      - Terminal demos with real output
+      - Local images and smooth zooms
+      - Markdown scenes and callouts
+      - Multi-demo README builds
+    reveal: line-by-line
+    duration: 1100
+  - image: project/assets/dashboard.svg
+    fit: cover
+    background: "#0f172a"
+    duration: 1400
+    zoom:
+      scale: 1.12
+      x: 700
+      y: 320
+  - callout: "Rendered locally from YAML"
+    position: bottom-right
+    duration: 900
+  - clear: true
+  - output: "\u001b[1;36mRepoStage\u001b[0m turns scripts into README-ready media."
+  - type: "printf '✓ No AI  ✓ No API keys  ✓ Reproducible'"
+    run: true
+  - highlight: "Reproducible"
+    duration: 700

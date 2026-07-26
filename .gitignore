@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.repo-stage/
+examples/**/output/
+examples/**/generated/
+*.gif
+*.mp4
+*.webm
+*.png
+!docs/*.gif
+!docs/*.png
+docs/*-README.md

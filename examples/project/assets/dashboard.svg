@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+  <rect width="1200" height="700" rx="24" fill="#0f172a"/>
+  <rect x="24" y="24" width="220" height="652" rx="16" fill="#172033"/>
+  <circle cx="66" cy="68" r="18" fill="#5eead4"/>
+  <rect x="96" y="55" width="112" height="12" rx="6" fill="#e2e8f0"/>
+  <rect x="96" y="76" width="76" height="8" rx="4" fill="#64748b"/>
+  <g fill="#94a3b8">
+    <rect x="52" y="140" width="148" height="14" rx="7"/>
+    <rect x="52" y="190" width="112" height="14" rx="7"/>
+    <rect x="52" y="240" width="132" height="14" rx="7"/>
+    <rect x="52" y="290" width="96" height="14" rx="7"/>
+  </g>
+  <text x="286" y="76" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="34" font-weight="700">Project overview</text>
+  <text x="286" y="112" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="18">Everything important, without the noise.</text>
+  <g>
+    <rect x="286" y="150" width="270" height="160" rx="18" fill="#172033"/>
+    <rect x="580" y="150" width="270" height="160" rx="18" fill="#172033"/>
+    <rect x="874" y="150" width="280" height="160" rx="18" fill="#172033"/>
+    <text x="314" y="195" fill="#94a3b8" font-family="system-ui" font-size="16">BUILDS</text>
+    <text x="314" y="258" fill="#5eead4" font-family="system-ui" font-size="54" font-weight="750">128</text>
+    <text x="608" y="195" fill="#94a3b8" font-family="system-ui" font-size="16">TESTS</text>
+    <text x="608" y="258" fill="#86efac" font-family="system-ui" font-size="54" font-weight="750">100%</text>
+    <text x="902" y="195" fill="#94a3b8" font-family="system-ui" font-size="16">SIZE</text>
+    <text x="902" y="258" fill="#93c5fd" font-family="system-ui" font-size="54" font-weight="750">21 KB</text>
+  </g>
+  <rect x="286" y="342" width="868" height="298" rx="18" fill="#172033"/>
+  <text x="316" y="390" fill="#e2e8f0" font-family="system-ui" font-size="20" font-weight="650">Activity</text>
+  <path d="M 320 565 C 390 520, 430 550, 500 480 S 610 520, 680 430 S 800 480, 870 390 S 1010 430, 1120 350" fill="none" stroke="#5eead4" stroke-width="8" stroke-linecap="round"/>
+  <path d="M 320 590 H 1120" stroke="#334155" stroke-width="2"/>
+</svg>
