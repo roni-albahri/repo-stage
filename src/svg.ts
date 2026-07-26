@@ -26,33 +26,73 @@ const plainMarkdown = (value: string): string => value
   .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1 ↗")
   .replace(/[*_~`]/g, "");
 
+function wrapText(value: string, maxCharacters: number, maxLines: number): string[] {
+  const words = value.trim().split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  for (const word of words) {
+    const current = lines.at(-1);
+    if (!current || current.length + word.length + 1 > maxCharacters) lines.push(word);
+    else lines[lines.length - 1] = `${current} ${word}`;
+  }
+  if (lines.length > maxLines) {
+    lines.length = maxLines;
+    lines[maxLines - 1] = `${lines[maxLines - 1].replace(/[.,;:!?]?$/, "")}…`;
+  }
+  return lines;
+}
+
+const textLines = (lines: string[], x: number, y: number, gap: number): string => lines
+  .map((line, index) => `<tspan x="${x}" y="${y + index * gap}">${escapeXml(line)}</tspan>`)
+  .join("");
+
 function markdownSvg(frame: TerminalFrame, config: MovieConfig): string {
   if (!frame.markdown) return "";
   const sourceLines = frame.markdown.source.split("\n").slice(0, frame.markdown.visibleLines);
   if (frame.markdown.layout === "hero") {
     const meaningful = sourceLines.map((line) => line.trim()).filter(Boolean);
-    const heading = meaningful.find((line) => line.startsWith("# "))?.slice(2) ?? "Project showcase";
+    const heading = plainMarkdown(meaningful.find((line) => line.startsWith("# "))?.slice(2) ?? config.title);
     const paragraph = meaningful.find((line) => !line.startsWith("#") && !/^[-*] /.test(line));
-    const bullets = meaningful.filter((line) => /^[-*] /.test(line)).map((line) => plainMarkdown(line.slice(2))).slice(0, 4);
-    const headingSize = heading.length > 30 ? 38 : heading.length > 20 ? 44 : 50;
-    const subtitle = paragraph ? plainMarkdown(paragraph).slice(0, 92) : "";
-    const cardWidth = (config.width - 112) / 2;
-    const cards = bullets.map((bullet, index) => {
-      const column = index % 2;
-      const row = Math.floor(index / 2);
-      const x = 44 + column * (cardWidth + 24);
-      const y = 238 + row * 68;
-      return `<g><rect x="${x}" y="${y}" width="${cardWidth}" height="52" rx="13" fill="${config.theme.chrome}" stroke="#2b3b59"/><circle cx="${x + 23}" cy="${y + 26}" r="9" fill="${config.theme.accent}" opacity=".18"/><path d="M ${x + 18} ${y + 26} l4 4 7 -9" fill="none" stroke="${config.theme.accent}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="${x + 43}" y="${y + 32}" fill="${config.theme.foreground}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="620">${escapeXml(bullet.slice(0, 38))}</text></g>`;
-    }).join("\n");
-    return `<g clip-path="url(#content-clip)">
-      <rect x="18" y="60" width="${config.width - 36}" height="${config.height - 78}" fill="url(#hero-bg)"/>
-      <circle cx="${config.width - 90}" cy="105" r="155" fill="${config.theme.accent}" opacity=".045"/>
-      <circle cx="${config.width - 60}" cy="82" r="86" fill="none" stroke="${config.theme.prompt}" stroke-width="2" opacity=".08"/>
-      <text x="44" y="104" fill="${config.theme.prompt}" font-family="ui-monospace, monospace" font-size="13" font-weight="750" letter-spacing="2">PROJECT SHOWCASE</text>
-      <rect x="44" y="119" width="52" height="4" rx="2" fill="${config.theme.accent}"/>
-      <text x="44" y="178" fill="${config.theme.foreground}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="${headingSize}" font-weight="800" letter-spacing="-1.5">${escapeXml(plainMarkdown(heading).slice(0, 42))}</text>
-      ${subtitle ? `<text x="46" y="216" fill="${config.theme.muted}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18">${escapeXml(subtitle)}</text>` : ""}
-      ${cards}
+    const headingSize = heading.length > 26 ? 52 : heading.length > 16 ? 62 : 72;
+    const subtitle = paragraph ? wrapText(plainMarkdown(paragraph), 36, 3) : [];
+    return `<g>
+      <rect x="54" y="57" width="13" height="13" rx="3" fill="${config.theme.accent}"/>
+      <rect x="70" y="57" width="32" height="13" rx="3" fill="${config.theme.prompt}" opacity=".28"/>
+      <g transform="translate(540 118)">
+        <rect width="105" height="125" rx="8" fill="${config.theme.chrome}" stroke="${config.theme.prompt}" stroke-width="2"/>
+        <path d="M 78 0 V 27 H 105" fill="none" stroke="${config.theme.prompt}" stroke-width="2" opacity=".55"/>
+        <text x="15" y="55" fill="${config.theme.foreground}" font-family="ui-monospace, monospace" font-size="13" font-weight="700">README.md</text>
+        <path d="M 15 75 H 82 M 15 91 H 70" stroke="${config.theme.muted}" stroke-width="4" stroke-linecap="round" opacity=".4"/>
+        <path d="M 117 62 H 143 M 135 54 L 143 62 135 70" fill="none" stroke="${config.theme.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="157" y="14" width="76" height="42" rx="8" fill="${config.theme.accent}"/>
+        <text x="195" y="41" text-anchor="middle" fill="${config.theme.background}" font-family="ui-monospace, monospace" font-size="15" font-weight="800">GIF</text>
+        <rect x="157" y="69" width="76" height="42" rx="8" fill="${config.theme.chrome}" stroke="${config.theme.prompt}" stroke-width="2"/>
+        <text x="195" y="96" text-anchor="middle" fill="${config.theme.foreground}" font-family="ui-monospace, monospace" font-size="15" font-weight="800">MP4</text>
+      </g>
+      <text x="54" y="195" fill="${config.theme.foreground}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="${headingSize}" font-weight="820" letter-spacing="-2.5">${escapeXml(heading.slice(0, 32))}</text>
+      ${subtitle.length ? `<text fill="${config.theme.muted}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="23" font-weight="450">${textLines(subtitle, 58, 246, 32)}</text>` : ""}
+      <rect x="54" y="374" width="126" height="3" rx="1.5" fill="${config.theme.accent}"/>
+      <text x="54" y="407" fill="${config.theme.muted}" font-family="ui-monospace, monospace" font-size="12" letter-spacing="1.4">README → DEMO</text>
+    </g>`;
+  }
+  if (frame.markdown.layout === "features") {
+    const meaningful = sourceLines.map((line) => line.trim()).filter(Boolean);
+    const heading = plainMarkdown(meaningful.find((line) => line.startsWith("# "))?.slice(2) ?? config.title);
+    const bullets = meaningful.filter((line) => /^[-*] /.test(line)).map((line) => plainMarkdown(line.slice(2))).slice(0, 3);
+    const rows = bullets.map((bullet, index) => {
+      const y = 166 + index * 91;
+      const lines = wrapText(bullet, 46, 2);
+      return `<g>
+        <text x="61" y="${y}" fill="${config.theme.accent}" font-family="ui-monospace, monospace" font-size="14" font-weight="750">0${index + 1}</text>
+        <text fill="${config.theme.foreground}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="25" font-weight="650">${textLines(lines, 126, y + 1, 28)}</text>
+        ${index < bullets.length - 1 ? `<path d="M 126 ${y + 42} H 738" stroke="${config.theme.muted}" opacity=".2"/>` : ""}
+      </g>`;
+    }).join("");
+    return `<g>
+      <rect x="54" y="54" width="4" height="45" rx="2" fill="${config.theme.accent}"/>
+      <text x="76" y="72" fill="${config.theme.muted}" font-family="ui-monospace, monospace" font-size="12" letter-spacing="1.6">${escapeXml(heading.toUpperCase().slice(0, 36))}</text>
+      <text x="76" y="105" fill="${config.theme.foreground}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="32" font-weight="760" letter-spacing="-1">Highlights</text>
+      ${rows}
+      <circle cx="742" cy="397" r="5" fill="${config.theme.accent}"/>
     </g>`;
   }
   const items: string[] = [];
@@ -96,6 +136,20 @@ function imageSceneSvg(frame: TerminalFrame, config: MovieConfig): string {
 }
 
 export function renderSvg(frame: TerminalFrame, config: MovieConfig, frameNumber: number): string {
+  const presentation = frame.markdown && frame.markdown.layout !== "document";
+  if (presentation) {
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${config.width}" height="${config.height}" viewBox="0 0 ${config.width} ${config.height}">
+  <defs>
+    <linearGradient id="stage-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${config.theme.background}"/><stop offset="1" stop-color="${config.theme.chrome}"/></linearGradient>
+    <pattern id="stage-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M 32 0 L 0 0 0 32" fill="none" stroke="${config.theme.muted}" stroke-width="1" opacity=".055"/></pattern>
+  </defs>
+  <rect width="100%" height="100%" rx="18" fill="${config.theme.shadow}"/>
+  <rect x="6" y="6" width="${config.width - 12}" height="${config.height - 12}" rx="14" fill="url(#stage-bg)"/>
+  <rect x="6" y="6" width="${config.width - 12}" height="${config.height - 12}" rx="14" fill="url(#stage-grid)"/>
+  ${markdownSvg(frame, config)}
+</svg>`;
+  }
   const padding = 30;
   const top = 76;
   const linePixels = config.fontSize * config.lineHeight;

@@ -39,6 +39,8 @@ test("derives a deterministic storyboard from README content", async () => {
   ]);
   assert.equal(story.commands, 2);
   assert.equal(story.config.steps[0].layout, "hero");
+  assert.ok(story.config.steps.some((step) => "markdown" in step && step.layout === "features"));
+  assert.ok(story.config.steps.every((step) => !("callout" in step)));
   for (const step of story.config.steps) {
     if ("type" in step) assert.equal(step.run, false);
   }

@@ -1,11 +1,11 @@
 <h1 align="center">RepoStage</h1>
 
 <p align="center">
-  <strong>Your README is already the script.</strong>
+  <strong>Turn any README into a polished GIF and video with one command.</strong>
 </p>
 
 <p align="center">
-  Turn it into a polished GIF + video, insert it back into the page, and rebuild it anytime with one command.
+  No recording, screenplay, cloud service, or configuration file.
 </p>
 
 <p align="center">
@@ -41,10 +41,10 @@ Requirements: Node.js 20 or newer and FFmpeg.
 
 ## Why RepoStage?
 
-- **No screenplay to maintain** — the title, description, feature list, local screenshots, and shell examples come from the README.
-- **Safe by default** — commands found in code blocks are animated as text and are never executed.
-- **Made for real READMEs** — local images, links, HTML headings, fenced code, and long pages are handled deliberately.
-- **Completely local** — rendering is deterministic and makes no network, API, or model requests.
+- **README in, demo out** — the title, description, feature list, local screenshots, and shell examples become the storyboard.
+- **One command** — run `repo-stage`; there is no screenplay or configuration file to maintain.
+- **GIF and MP4 included** — both files are rendered and the linked preview is inserted into the README automatically.
+- **Offline by design** — rendering is deterministic, examples are not executed, and no network, API, or model is used.
 
 ## How it works
 

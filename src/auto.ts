@@ -71,6 +71,11 @@ const displayPackageName = async (directory: string): Promise<string | undefined
 
 function extractDescription(source: string, titleMatch?: RegExpMatchArray): string | undefined {
   const strong = /<strong>([^<]{12,240})<\/strong>/i.exec(source)?.[1];
+  if (strong && plainText(strong).length >= 40) return plainText(strong);
+  for (const match of source.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)) {
+    const text = plainText(match[1]);
+    if (text.length >= 40 && !/^(?:offline|zero config|no ai|mit)(?:\s*[·|]\s*|$)/i.test(text)) return text.slice(0, 180);
+  }
   if (strong) return plainText(strong);
   const start = titleMatch?.index === undefined ? 0 : titleMatch.index + titleMatch[0].length;
   const tail = source.slice(start);
@@ -104,7 +109,7 @@ function shellSteps(source: string): { steps: Step[]; commands: number } {
   const commandPattern = /^(?:npm|npx|pnpm|yarn|node|bun|deno|git|docker|cargo|go|python\d*|pip\d*|make|cmake|cd|\.\/|[\w-]+\s+--?\w)/;
   for (const block of source.matchAll(/^```(?:bash|sh|shell|console|zsh)\s*\n([\s\S]*?)^```\s*$/gim)) {
     const lines = block[1].split("\n");
-    for (let index = 0; index < lines.length && commands < 4; index += 1) {
+    for (let index = 0; index < lines.length && commands < 2; index += 1) {
       const raw = lines[index].trim();
       if (!raw || raw.startsWith("#")) continue;
       const command = raw.startsWith("$ ") ? raw.slice(2) : raw;
@@ -121,7 +126,7 @@ function shellSteps(source: string): { steps: Step[]; commands: number } {
         if (output.length) steps.push({ output, lineDelay: 70 });
       }
     }
-    if (commands >= 4) break;
+    if (commands >= 2) break;
   }
   return { steps, commands };
 }
@@ -162,14 +167,16 @@ export async function extractReadmeStoryboard(readmePath: string, outputBase?: s
   const shell = shellSteps(clean);
   const resolvedOutput = path.resolve(outputBase ?? path.join(directory, "docs", "repo-stage"));
   const image = await findUsefulImage(masked, directory, resolvedOutput);
-  const cardFeatures = features.map((feature) => feature.split(/\s+(?:—|–|-)\s+|:\s+/, 1)[0].trim());
-  const intro = [`# ${title}`, description ?? "A project worth seeing.", ...cardFeatures.map((feature) => `- ${feature}`)].join("\n\n");
+  const conciseFeatures = features.slice(0, 3).map((feature) => feature.split(/\s+(?:—|–|-)\s+|:\s+/, 1)[0].trim());
+  const intro = [`# ${title}`, description ?? "A project worth seeing."].join("\n\n");
   const steps: unknown[] = [
-    { markdown: intro, layout: "hero", reveal: "all", duration: 1900 },
+    { markdown: intro, layout: "hero", reveal: "all", duration: 1600 },
   ];
-  if (image) steps.push({ image, fit: "contain", background: "#0b1020", duration: 1400, zoom: { scale: 1.06 } });
-  if (shell.commands) steps.push({ clear: true }, ...shell.steps);
-  steps.push({ callout: "Generated directly from README.md", position: "bottom-right", duration: 900 });
+  if (image) steps.push({ image, fit: "contain", background: "#0b1020", duration: 1500, zoom: { scale: 1.035 } });
+  if (conciseFeatures.length) {
+    steps.push({ markdown: [`# ${title}`, ...conciseFeatures.map((feature) => `- ${feature}`)].join("\n"), layout: "features", reveal: "all", duration: 1700 });
+  }
+  if (shell.commands) steps.push(...shell.steps);
   const config = parseConfig({
     title, theme: "night", width: 800, height: 450, fps: 15,
     font_size: 18, typing_speed: 24, steps,

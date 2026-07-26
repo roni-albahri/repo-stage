@@ -103,7 +103,8 @@ export async function createTimeline(config: MovieConfig): Promise<TerminalFrame
     }
   };
 
-  hold(450);
+  const opensCinematically = config.steps[0] && "markdown" in config.steps[0] && config.steps[0].layout === "hero";
+  if (!opensCinematically) hold(450);
 
   for (const step of config.steps) {
     if ("wait" in step) {

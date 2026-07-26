@@ -79,7 +79,7 @@ export interface MarkdownStep {
   markdown: string;
   duration?: number;
   reveal?: "all" | "line-by-line";
-  layout?: "document" | "hero";
+  layout?: "document" | "hero" | "features";
 }
 
 export type Step = TypeStep | OutputStep | WaitStep | ClearStep | HighlightStep | CalloutStep | ImageStep | MarkdownStep;
